@@ -78,6 +78,13 @@ export function formatTime(time: string, language: string): string {
   );
 }
 
+/** An ISO timestamp → local date and clock time, e.g. "Nov 1, 2026, 9:00 AM". */
+export function formatDateTime(iso: string, language: string): string {
+  const d = new Date(iso);
+  const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return `${formatDate(fromLocalDate(d), language)}, ${formatTime(time, language)}`;
+}
+
 /** Weekday name for a date, e.g. "Tuesday" / "Martes". */
 export function formatWeekday(date: string, language: string): string {
   return new Intl.DateTimeFormat(language === 'tl' ? 'fil-PH' : 'en-PH', { weekday: 'long', timeZone: 'UTC' }).format(

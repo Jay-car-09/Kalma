@@ -5,6 +5,7 @@ import { nextOccurrence } from '@/lib/recurrence';
 
 import { db } from './db';
 import { notifyChange } from './events';
+import { owner } from './owner';
 import { getTracker } from './trackers';
 
 // Payment history and the Mark Paid lifecycle (data-model §2.3, §5). Screens never write SQL.
@@ -85,8 +86,8 @@ export async function markPaid(trackerId: string, input: PaymentInput): Promise<
     await tx.runAsync(
       `INSERT INTO payments (id, tracker_id, kind, amount_centavos, paid_on, occurrence_due_date,
          note, user_id, created_at, updated_at)
-       VALUES (?, ?, 'payment', ?, ?, ?, ?, NULL, ?, ?)`,
-      [id, trackerId, input.amountCentavos, input.paidOn, tracker.dueDate, input.note, now, now],
+       VALUES (?, ?, 'payment', ?, ?, ?, ?, ?, ?, ?)`,
+      [id, trackerId, input.amountCentavos, input.paidOn, tracker.dueDate, input.note, owner(), now, now],
     );
 
     const next = nextOccurrence(tracker.recurrence, tracker.dueDate);
@@ -165,8 +166,8 @@ export async function updateRemainingBalance(trackerId: string, newBalanceCentav
     await tx.runAsync(
       `INSERT INTO payments (id, tracker_id, kind, amount_centavos, paid_on, occurrence_due_date,
          note, user_id, created_at, updated_at)
-       VALUES (?, ?, 'adjustment', ?, ?, NULL, NULL, NULL, ?, ?)`,
-      [randomUUID(), trackerId, difference, today(), now, now],
+       VALUES (?, ?, 'adjustment', ?, ?, NULL, NULL, ?, ?, ?)`,
+      [randomUUID(), trackerId, difference, today(), owner(), now, now],
     );
   });
   notifyChange();

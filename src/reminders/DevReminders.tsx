@@ -5,7 +5,7 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { SettingsSection } from '@/components/SettingsList';
 import { listScheduledReminders } from '@/data/reminders';
-import { formatDate, formatTime, fromLocalDate } from '@/lib/dates';
+import { formatDateTime } from '@/lib/dates';
 import { spacing } from '@/theme/tokens';
 
 import { notifications } from './notifications';
@@ -47,12 +47,6 @@ export function ScheduledRemindersSection() {
     return onRemindersSynced(load);
   }, []);
 
-  const when = (iso: string) => {
-    const d = new Date(iso);
-    const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-    return `${formatDate(fromLocalDate(d), i18n.language)}, ${formatTime(time, i18n.language)}`;
-  };
-
   return (
     <SettingsSection title={t('settings.scheduledReminders', { count: rows.length })}>
       {rows.length === 0 ? (
@@ -64,7 +58,7 @@ export function ScheduledRemindersSection() {
           <View key={r.osNotificationId} style={styles.row}>
             <AppText numberOfLines={1}>{r.trackerName}</AppText>
             <AppText variant="caption" tone="secondary">
-              {`${when(r.fireAt)} · ${t(`reminders.kind.${r.kind}`)}`}
+              {`${formatDateTime(r.fireAt, i18n.language)} · ${t(`reminders.kind.${r.kind}`)}`}
             </AppText>
           </View>
         ))

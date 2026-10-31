@@ -52,7 +52,7 @@ export async function sendCode(email: string): Promise<void> {
   if (error) throw error;
 }
 
-/** Signs in with the emailed code. Only the session changes; local data is untouched until sync (2D). */
+/** Signs in with the emailed code. The new session starts the upgrade and sync (useCloudSync). */
 export async function verifyCode(email: string, token: string): Promise<void> {
   const { error } = await getSupabase().auth.verifyOtp({ email, token, type: 'email' });
   if (error) throw error;

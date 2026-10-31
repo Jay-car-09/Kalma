@@ -12,6 +12,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
 import { SessionProvider } from '@/cloud/session';
+import { useCloudSync } from '@/cloud/useCloudSync';
 import { prepareDatabase } from '@/data/db';
 import { useSyncLanguage } from '@/i18n/useSyncLanguage';
 import { AppLockGate } from '@/lock/AppLockGate';
@@ -55,6 +56,7 @@ function RootNavigator() {
   // so the app never flashes the wrong theme, font or language.
   const ready = (fontsLoaded || fontError != null) && settingsLoaded && languageReady && dbReady;
   useReminderSync(ready);
+  useCloudSync(ready);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();

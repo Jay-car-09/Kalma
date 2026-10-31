@@ -58,9 +58,10 @@
     "free": "Free",
     "paid": "Paid",
     "lastSynced": "Huling sync",
-    "comingLater": "Darating sa susunod na phase",
     "signOut": "Mag-sign out",
-    "deleteAccount": "I-delete ang account"
+    "deleteAccount": "I-delete ang account",
+    "notYet": "Wala pa",
+    "notSynced": "Hindi pa naka-sync. Mababa-back up ang mga bagong pagbabago kapag online ka na."
   },
   "signIn": {
     "title": "Gumawa ng account o mag-sign in",
@@ -417,5 +418,31 @@
     "badKey": "Hindi tinanggap ng Supabase ang key. I-check ang EXPO_PUBLIC_SUPABASE_ANON_KEY sa .env (gamitin ang publishable key).",
     "noTables": "Nakakonekta, pero wala pa ang mga cloud table. Patakbuhin ang supabase/migrations/0001_cloud_schema.sql sa Supabase SQL Editor.",
     "unknown": "May hindi inaasahang problema (code {{code}}). Subukan ulit mamaya."
+  },
+  "sync": {
+    "combine": {
+      "title": "May trackers na ang account na ito",
+      "message": "May trackers din sa phone na ito na ginawa mo bilang guest. Pagsamahin ba sa iyong account?",
+      "combine": "Pagsamahin",
+      "accountOnly": "Account data lang"
+    },
+    "accountOnly": {
+      "title": "Alisin ang trackers sa phone na ito?",
+      "message": "Aalisin ang trackers at payment history na ginawa mo sa phone na ito bilang guest. Ang trackers lang ng iyong account ang maiiwan. Hindi na ito maibabalik.",
+      "confirm": "Alisin at gamitin ang account"
+    },
+    "problem": {
+      "offline": "Walang internet connection",
+      "auth": "Kailangang i-refresh ang sign-in",
+      "server": "Nagka-problema ang cloud",
+      "unknown": "May nangyaring mali"
+    },
+    "dev": {
+      "syncNow": "I-sync ngayon",
+      "waiting": "Naghihintay na pagbabago",
+      "lastPulled": "Huling pull",
+      "lastError": "Huling error",
+      "none": "Wala"
+    }
   }
 }

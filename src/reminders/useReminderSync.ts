@@ -30,7 +30,8 @@ export function useReminderSync(ready: boolean) {
 
   useEffect(() => {
     if (!ready) return;
-    const offData = onChange(requestReminderSync);
+    // Cloud sync rebuilds reminders itself once its pull is saved.
+    const offData = onChange((source) => source === 'local' && requestReminderSync());
     const foreground = AppState.addEventListener('change', (state) => state === 'active' && requestReminderSync());
     return () => {
       offData();

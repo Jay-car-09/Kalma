@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { useSession } from '@/cloud/session';
+import { requestSync } from '@/cloud/sync';
+import { useSyncStatus } from '@/cloud/useCloudSync';
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
@@ -11,7 +13,7 @@ import { ActionRow, InfoRow, SettingsSection } from '@/components/SettingsList';
 import { listPaymentsForExport, listTrackersForExport } from '@/data/export';
 import { paymentsCsv, trackersCsv } from '@/export/buildCsv';
 import { shareCsv } from '@/export/share';
-import { today } from '@/lib/dates';
+import { formatDateTime, today } from '@/lib/dates';
 import { useIsPaid } from '@/settings/tier';
 import { radius, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -25,6 +27,8 @@ export default function AccountScreen() {
   const { loading, user } = useSession();
   const isPaid = useIsPaid();
   const [busy, setBusy] = useState<ExportKind | null>(null);
+  const sync = useSyncStatus();
+  const when = (iso: string | null) => (iso ? formatDateTime(iso, i18n.language) : t('account.notYet'));
 
   async function exportCsv(kind: ExportKind) {
     setBusy(kind);
@@ -45,11 +49,19 @@ export default function AccountScreen() {
   return (
     <Screen title={t('account.title')}>
       {loading ? null : user ? (
-        <SettingsSection title={t('account.yourAccount')}>
-          <InfoRow label={t('account.email')} value={user.email ?? ''} />
-          <InfoRow label={t('account.status')} value={t('account.signedIn')} />
-          <InfoRow label={t('account.plan')} value={isPaid ? t('account.paid') : t('account.free')} />
-        </SettingsSection>
+        <View style={styles.section}>
+          <SettingsSection title={t('account.yourAccount')}>
+            <InfoRow label={t('account.email')} value={user.email ?? ''} />
+            <InfoRow label={t('account.status')} value={t('account.signedIn')} />
+            <InfoRow label={t('account.plan')} value={isPaid ? t('account.paid') : t('account.free')} />
+            <InfoRow label={t('account.lastSynced')} value={when(sync.lastSyncedAt)} />
+          </SettingsSection>
+          {sync.waiting > 0 && (
+            <AppText variant="caption" tone="tertiary" style={styles.hint}>
+              {t('account.notSynced')}
+            </AppText>
+          )}
+        </View>
       ) : (
         <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <AppText variant="heading">{t('account.backupTitle')}</AppText>
@@ -80,8 +92,14 @@ export default function AccountScreen() {
 
       {__DEV__ && user && (
         <SettingsSection title={t('settings.developer')}>
-          {/* Placeholders for Phases 2D–2E. */}
-          <InfoRow label={t('account.lastSynced')} value={t('account.comingLater')} />
+          <ActionRow label={t('sync.dev.syncNow')} icon="sync-outline" onPress={() => requestSync()} />
+          <InfoRow label={t('sync.dev.waiting')} value={String(sync.waiting)} />
+          <InfoRow label={t('sync.dev.lastPulled')} value={when(sync.lastPulledAt)} />
+          <InfoRow
+            label={t('sync.dev.lastError')}
+            value={sync.lastError ? `${t(`sync.problem.${sync.lastError.kind}`)} (${sync.lastError.code})` : t('sync.dev.none')}
+          />
+          {/* Placeholders for Phase 2E. */}
           <ActionRow label={t('account.signOut')} icon="log-out-outline" disabled onPress={() => {}} />
           <ActionRow label={t('account.deleteAccount')} icon="trash-outline" disabled onPress={() => {}} />
           <ActionRow

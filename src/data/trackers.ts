@@ -6,6 +6,7 @@ import type { Recurrence } from '@/lib/recurrence';
 import { db } from './db';
 import { notifyChange } from './events';
 import { getLimits, LimitError } from './limits';
+import { owner } from './owner';
 
 // All tracker reads and writes. Screens call these; they never write SQL (data-model §1.7).
 
@@ -174,7 +175,7 @@ export async function createTracker(input: TrackerInput, isPaid: boolean): Promi
     await tx.runAsync(
       `INSERT INTO trackers (id, module, name, amount_centavos, currency, due_date, recurrence,
          urgency, notify, status, notes, user_id, created_at, updated_at)
-       VALUES (?, 'debt', ?, ?, 'PHP', ?, ?, ?, ?, 'active', ?, NULL, ?, ?)`,
+       VALUES (?, 'debt', ?, ?, 'PHP', ?, ?, ?, ?, 'active', ?, ?, ?, ?)`,
       [
         id,
         input.name,
@@ -184,6 +185,7 @@ export async function createTracker(input: TrackerInput, isPaid: boolean): Promi
         input.urgency,
         input.notify ? 1 : 0,
         input.notes,
+        owner(),
         now,
         now,
       ],
@@ -191,8 +193,8 @@ export async function createTracker(input: TrackerInput, isPaid: boolean): Promi
     await tx.runAsync(
       `INSERT INTO debt_details (tracker_id, direction, debt_type, starting_balance_centavos,
          interest_rate, interest_period, statement_cutoff_day, user_id, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?)`,
-      [id, ...detailValues(input), now, now],
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [id, ...detailValues(input), owner(), now, now],
     );
   });
   notifyChange();

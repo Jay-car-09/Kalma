@@ -58,9 +58,10 @@
     "free": "Free",
     "paid": "Paid",
     "lastSynced": "Last synced",
-    "comingLater": "Coming in a later phase",
     "signOut": "Sign out",
-    "deleteAccount": "Delete account"
+    "deleteAccount": "Delete account",
+    "notYet": "Not yet",
+    "notSynced": "Not synced yet. Your latest changes will back up when you're online."
   },
   "signIn": {
     "title": "Create account or sign in",
@@ -417,5 +418,31 @@
     "badKey": "Supabase didn't accept the key. Check EXPO_PUBLIC_SUPABASE_ANON_KEY in .env (use the publishable key).",
     "noTables": "Connected, but the cloud tables aren't set up yet. Run supabase/migrations/0001_cloud_schema.sql in the Supabase SQL Editor.",
     "unknown": "Something unexpected went wrong (code {{code}}). Try again in a minute."
+  },
+  "sync": {
+    "combine": {
+      "title": "This account already has trackers",
+      "message": "This phone also has trackers you made as a guest. Combine them with your account?",
+      "combine": "Combine",
+      "accountOnly": "Use account data only"
+    },
+    "accountOnly": {
+      "title": "Remove this phone's trackers?",
+      "message": "The trackers and payment history you made on this phone as a guest will be removed. Only your account's trackers will stay. This can't be undone.",
+      "confirm": "Remove and use account"
+    },
+    "problem": {
+      "offline": "No internet connection",
+      "auth": "Sign-in needs refreshing",
+      "server": "The cloud had a problem",
+      "unknown": "Something went wrong"
+    },
+    "dev": {
+      "syncNow": "Sync now",
+      "waiting": "Changes waiting",
+      "lastPulled": "Last pulled",
+      "lastError": "Last error",
+      "none": "None"
+    }
   }
 }
