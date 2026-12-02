@@ -2,6 +2,8 @@
 
 > Read this whole file before every task. It is the source of truth.
 > If a request conflicts with this file, stop and ask the owner.
+> Also read the spec files for the area you touch; each is the source of truth for its topic:
+> [docs/data-model.md](docs/data-model.md) · [docs/reminders.md](docs/reminders.md) · [docs/dashboard.md](docs/dashboard.md) · [docs/accounts-security.md](docs/accounts-security.md) · [docs/monetization.md](docs/monetization.md)
 > Slogan: **"Keep calm. Stay on track."** / **"Kalma lang. On track ka."**
 
 ---
@@ -31,7 +33,7 @@ The owner is a non-developer building with AI help. So:
 - **Dashboard + analytics** (same on both tiers, descriptive only — no projections).
 - **Local reminders** driven by urgency (section 4).
 - **Guest mode** (on-device only) and **Account mode** (cloud sync) — Account mode is a later phase.
-- **Free vs Paid** tiers (section 5). **Ads** on Free (section 6).
+- **Free vs Paid** tiers (section 5). **Ads** (section 6).
 - **English + Tagalog** from day one (section 8).
 - **Light / Dark / Follow system** themes.
 - **Optional app lock** (Face ID / fingerprint / phone passcode), off by default.
@@ -39,7 +41,7 @@ The owner is a non-developer building with AI help. So:
 
 ## 3. OUT — do not build
 
-- **Never:** bill/statement/screenshot scanning or OCR; bank/GCash/Maya linking; SMS/email reading; any automatic import; video ads, interstitials, rewarded ads.
+- **Never:** bill/statement/screenshot scanning or OCR; bank/GCash/Maya linking; SMS/email reading; any automatic import; any ad type other than the two in section 6 (no interstitials, no rewarded ads).
 - **Not in v1 (future modules):** payoff planner, subscription tracker, credit card cutoff optimizer, insurance/HMO tracker, points/rewards expiry, ipon challenge, document expiry tracker.
 - **Also not in v1:** interest math, projections, payoff dates, advice, in-app bill payment, messaging borrowers, shared debts, non-peso currencies, attachments, email/SMS reminders, calendar sync, widgets, web/desktop, phone-contacts access.
 
@@ -84,19 +86,27 @@ See [docs/data-model.md](docs/data-model.md) (source of truth).
 |---|---|---|
 | Trackers stored | **10 total** (active, done AND archived all count) | Unlimited |
 | Notified trackers | **5** | Unlimited |
-| Dashboard & analytics | Yes | Yes |
-| Ads | Yes | No |
+| Dashboard, analytics, reminders, sync, export, app lock | Yes | Yes |
+| Fixed banner ad | Yes | Yes |
+| App open ad (the pop-up) | At most once every 12 hours | None |
 
 - One debt = one tracker. Owed-to-me trackers count too.
-- Archiving does **not** free a slot. Only deleting does (warn: deleting also removes history).
+- Archiving does **not** free a slot. Only deleting does (warn: deleting also removes history). Limits never delete data.
 - 11th tracker on Free → blocked, calm prompt: upgrade, or delete one.
 - 6th Notify on Free → blocked, prompt: turn another off, or upgrade.
-- Until real purchases exist, tier is controlled by a single **`isPaid`** flag with a dev-only "Pretend Paid" switch.
+- Until real purchases exist, tier is controlled by a single **`isPaid`** flag with a dev-only "Pretend Paid" switch. Phase 3 replaces it with a RevenueCat subscription.
 
-## 6. Ads (Free tier only)
-- **Banner:** one fixed spot, directly **above the tab bar**, on every screen. Until AdMob is added, render a calm greyscale placeholder of the same size (standard banner, 320×50).
-- **Poster popup:** one quick static image, closeable instantly with a clear ✕. Never video, never blocking. (Built in a later phase.)
-- Both must sit inside the monochrome design — neutral frame, no bright borders.
+See [docs/monetization.md](docs/monetization.md) (source of truth).
+
+## 6. Ads
+- **Exactly two placements, no other ad types ever** (Google AdMob, Phase 3):
+  - **Fixed banner** directly **above the tab bar**, on **every tier, including Paid**. Until AdMob is added, a calm greyscale placeholder of the same size. (Today's code still hides it for Paid; that changes in Phase 3.)
+  - **App open ad** — the only pop-up. **Free only**, at most **once every 12 hours**, closeable any time, never forced. No poster popup.
+- The ad frame stays monochrome — neutral surface, no bright borders.
+- Kalma's own data (debts, amounts, names) never reaches the ad SDK.
+- Wording: Paid means **"No pop-up ads"**, never "ad-free".
+
+See [docs/monetization.md](docs/monetization.md) (source of truth).
 
 ---
 
