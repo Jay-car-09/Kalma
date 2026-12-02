@@ -39,7 +39,13 @@ c. Open questions from earlier phases:
 - [ ] The owner reviews all Tagalog text (`src/i18n/locales/tl.json`).
 - [ ] The Face ID permission text in `app.json` is English only. Decide whether it needs Tagalog for the store builds.
 
-## 4. Known Expo Go limits (go away in our own builds)
+## 4. Builds (docs/builds.md)
+
+- [ ] Replace the placeholder icon, adaptive icon, notification icon and splash (`assets/images/README.md`).
+- [ ] Add the Supabase URL and publishable key to EAS environment variables (preview + production) before the first preview build.
+- [ ] On the Android development build: a reminder shows the K in the status bar, and Settings → Apps → Kalma → Notifications lists "Due reminders".
+
+## 5. Known Expo Go limits (go away in our own builds)
 
 - Android reminders use the default notification channel in Expo Go (the channel setup fails there).
 - iPhone Expo Go may offer the passcode instead of Face ID.

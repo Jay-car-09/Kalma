@@ -171,6 +171,8 @@ See [docs/monetization.md](docs/monetization.md) (source of truth).
 - **@supabase/supabase-js** — cloud database + login (see docs/accounts-security.md)
 - **expo-secure-store** — keeps the login session's encryption key in the phone's secure keychain
 - **aes-js** (+ **@types/aes-js**, dev only) — encrypts the login session before it is stored (Supabase's Expo secure-storage pattern)
+- **expo-dev-client** — our own development build of Kalma, used instead of Expo Go from Phase 3 (see docs/builds.md)
+- **eas-cli** — Expo's build service (EAS) command-line tool. Installed on the computer (`npm install -g eas-cli`), not inside the app. Build profiles live in `eas.json`.
 - Later phases (do not add yet): AdMob, RevenueCat.
 
 ## 10. Build phases
