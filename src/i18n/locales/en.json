@@ -61,7 +61,30 @@
     "signOut": "Sign out",
     "deleteAccount": "Delete account",
     "notYet": "Not yet",
-    "notSynced": "Not synced yet. Your latest changes will back up when you're online."
+    "notSynced": "Not synced yet. Your latest changes will back up when you're online.",
+    "manage": "Manage account",
+    "signOutTitle": "Sign out?",
+    "unsavedMessage": "Some changes aren't backed up yet. If you sign out now, they'll be lost.",
+    "signOutAnyway": "Sign out anyway",
+    "signOutFailed": "You weren't signed out. Please try again.",
+    "endedElsewhere": {
+      "title": "You're signed out",
+      "message": "This account was deleted or signed out elsewhere. You're now using Kalma as a guest."
+    }
+  },
+  "deleteAccount": {
+    "title": "Delete account",
+    "intro": "This permanently deletes your Kalma account.",
+    "allData": "All your trackers and payment history are deleted from the cloud and from this phone.",
+    "otherPhones": "Other phones signed in to this account will be signed out.",
+    "final": "This can't be undone.",
+    "paidNote": "If you have Kalma Paid, deleting your account doesn't cancel it. Cancel it in your App Store or Google Play subscription settings.",
+    "confirmLabel": "Type DELETE to confirm",
+    "button": "Delete my account",
+    "offline": "You need an internet connection to delete your account. Connect and try again. Nothing was deleted.",
+    "failed": "Your account couldn't be deleted right now. Nothing was deleted. Please try again in a few minutes.",
+    "wipeFailed": "Your account was deleted, but this phone couldn't be cleared yet. Close Kalma and open it again.",
+    "done": "Your account was deleted. You're now using Kalma as a guest."
   },
   "signIn": {
     "title": "Create account or sign in",

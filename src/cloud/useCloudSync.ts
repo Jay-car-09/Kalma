@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Alert, AppState } from 'react-native';
 
@@ -5,8 +6,17 @@ import { onChange } from '@/data/events';
 import { setOwner } from '@/data/owner';
 import i18n from '@/i18n';
 
+import { confirmAccountExists, wipeIfSignedOutElsewhere } from './account';
 import { useSession } from './session';
-import { getSyncStatus, onSyncStatus, requestSync, startCloudSync, stopCloudSync, type UpgradeChoice } from './sync';
+import {
+  getSyncStatus,
+  onSyncStatus,
+  requestSync,
+  startCloudSync,
+  stopCloudSync,
+  type SyncStatus,
+  type UpgradeChoice,
+} from './sync';
 import { supabaseServer } from './syncServer';
 
 /** Waits this long after a local change, so a burst of edits becomes one sync. */
@@ -18,21 +28,43 @@ const CHANGE_DEBOUNCE_MS = 2_000;
  * Mount once, after the database is ready.
  */
 export function useCloudSync(ready: boolean) {
-  const { user } = useSession();
+  const { loading, user } = useSession();
   const userId = user?.id ?? null;
+  const router = useRouter();
 
   useEffect(() => {
     setOwner(userId); // new rows belong to the signed-in account, or to no one for a guest
-    if (!ready || !userId) return;
+    if (!ready || loading) return; // while the saved session loads, user is null even when signed in
+    if (!userId) {
+      // Account deleted or signed out on another phone (accounts-security §6).
+      wipeIfSignedOutElsewhere().then(
+        (wiped) => {
+          if (!wiped) return;
+          router.navigate('/');
+          Alert.alert(i18n.t('account.endedElsewhere.title'), i18n.t('account.endedElsewhere.message'));
+        },
+        (error) => console.warn('[account] could not remove the signed-out account', (error as Error)?.name),
+      );
+      return;
+    }
     startCloudSync(userId, askHowToCombine, supabaseServer);
     const offData = onChange((source) => source === 'local' && requestSync(CHANGE_DEBOUNCE_MS));
     const foreground = AppState.addEventListener('change', (state) => state === 'active' && requestSync());
+    // A refused sync may mean the account is gone: ask the server once per failed run.
+    let checked: SyncStatus['lastError'] = null;
+    const offStatus = onSyncStatus(() => {
+      const problem = getSyncStatus().lastError;
+      if (!problem || problem === checked || (problem.kind !== 'auth' && problem.kind !== 'unknown')) return;
+      checked = problem;
+      void confirmAccountExists();
+    });
     return () => {
-      stopCloudSync();
+      void stopCloudSync();
       offData();
       foreground.remove();
+      offStatus();
     };
-  }, [ready, userId]);
+  }, [ready, loading, userId, router]);
 }
 
 /** The latest sync status, for the Account tab. */

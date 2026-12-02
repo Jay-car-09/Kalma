@@ -14,6 +14,10 @@ Accounts (Phase 2C):
 - [ ] **Security self-test** (Account → Developer) shows PASS against the project testers will use, and step 4 says "unchanged".
 - [ ] **Supabase → Authentication → Email:** code expiry is 10 minutes (600 seconds). The app tells "wrong code" from "expired code" using that time.
 
+Sign out and delete account (Phase 2E):
+- [ ] **Web deletion page (owner task, Google Play requires it):** a simple page on your domain that explains how to delete an account in the app (Account → Delete account) and offers an email request route for people who no longer have the app. Put its link in the Play Console's Data safety form.
+- [ ] Run the two-phone checklist from Phase 2E once more against the project testers will use.
+
 ## 2. Decisions for the owner
 
 a. **Android app-switcher cover.** If the check in 1 shows amounts, the reliable fix is Android's "secure screen" flag. It needs a new library, `expo-screen-capture`, which you would have to add to CLAUDE.md section 9. Side effect: nobody can take screenshots of Kalma while App lock is on.
@@ -28,6 +32,7 @@ c. Open questions from earlier phases:
 - The dashboard's "paid" total includes Done trackers.
 - Insight cards with no data are hidden rather than shown empty.
 - The limit prompts have no Upgrade button until purchases exist (Phase 3).
+- If Supabase refuses to renew a login (for example during a server error), the phone signs out and removes that account's data, including changes not yet backed up. This is how "deleted or signed out elsewhere" works. Is that acceptable, or should Kalma keep unsynced changes as guest data?
 
 ## 3. Wording
 

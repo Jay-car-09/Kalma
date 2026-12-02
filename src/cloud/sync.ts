@@ -147,7 +147,7 @@ type Session = { userId: string; server: SyncServer; ask: () => Promise<UpgradeC
 
 let session: Session | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
-let running = false;
+let active: Promise<void> | null = null; // the run on its way, if any
 let again = false;
 let failures = 0;
 let status: SyncStatus = { lastSyncedAt: null, waiting: 0, lastPulledAt: null, lastError: null };
@@ -180,7 +180,7 @@ async function refreshStatus() {
 
 /** Starts syncing for a signed-in account: upgrade check, then a first run right away. */
 export function startCloudSync(userId: string, ask: () => Promise<UpgradeChoice>, server: SyncServer) {
-  stopCloudSync();
+  void stopCloudSync();
   session = { userId, server, ask, prepared: false };
   failures = 0;
   status = { lastSyncedAt: null, waiting: 0, lastPulledAt: null, lastError: null };
@@ -190,10 +190,21 @@ export function startCloudSync(userId: string, ask: () => Promise<UpgradeChoice>
   requestSync();
 }
 
-/** Stops all syncing (signed out). A run already on its way finishes on its own. */
-export function stopCloudSync() {
+/** Stops all syncing. Resolves once a run already on its way has finished, so nothing lands after a wipe. */
+export function stopCloudSync(): Promise<void> {
   clearTimeout(timer);
   session = null;
+  return active ?? Promise.resolve();
+}
+
+/** Sign out (§6): one last sync, after any run on its way, then how many changes are still not in the cloud. */
+export async function syncAndCountWaiting(): Promise<number> {
+  const current = session;
+  if (!current) return 0;
+  clearTimeout(timer);
+  await active;
+  await run();
+  return countWaiting(current.userId);
 }
 
 /** Syncs after `delayMs` (0 = now). A newer request replaces a waiting one. Never throws. */
@@ -204,14 +215,24 @@ export function requestSync(delayMs = 0) {
   void refreshStatus();
 }
 
-async function run() {
+function run(): Promise<void> {
+  if (active) {
+    again = true;
+    return active;
+  }
+  active = runOnce().finally(() => {
+    active = null;
+    if (again) {
+      again = false;
+      requestSync();
+    }
+  });
+  return active;
+}
+
+async function runOnce() {
   const current = session;
   if (!current) return;
-  if (running) {
-    again = true;
-    return;
-  }
-  running = true;
   try {
     if (!current.prepared) {
       await prepareAccount(current.server, current.userId, current.ask);
@@ -230,14 +251,8 @@ async function run() {
       setStatus({ lastError: { kind: problem.kind, code: problem.code } });
       timer = setTimeout(run, retryDelayMs(failures));
     }
-  } finally {
-    running = false;
   }
   await refreshStatus();
-  if (again) {
-    again = false;
-    requestSync();
-  }
 }
 
 export function getSyncStatus(): SyncStatus {

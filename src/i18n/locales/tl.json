@@ -61,7 +61,30 @@
     "signOut": "Mag-sign out",
     "deleteAccount": "I-delete ang account",
     "notYet": "Wala pa",
-    "notSynced": "Hindi pa naka-sync. Mababa-back up ang mga bagong pagbabago kapag online ka na."
+    "notSynced": "Hindi pa naka-sync. Mababa-back up ang mga bagong pagbabago kapag online ka na.",
+    "manage": "I-manage ang account",
+    "signOutTitle": "Mag-sign out?",
+    "unsavedMessage": "May mga pagbabago na hindi pa naba-back up. Kapag nag-sign out ka ngayon, mawawala ang mga ito.",
+    "signOutAnyway": "Mag-sign out pa rin",
+    "signOutFailed": "Hindi ka na-sign out. Pakisubukan ulit.",
+    "endedElsewhere": {
+      "title": "Na-sign out ka",
+      "message": "Na-delete ang account na ito o na-sign out sa ibang phone. Guest ka na ngayon sa Kalma."
+    }
+  },
+  "deleteAccount": {
+    "title": "I-delete ang account",
+    "intro": "Permanenteng ide-delete nito ang iyong Kalma account.",
+    "allData": "Mabubura ang lahat ng iyong trackers at payment history sa cloud at sa phone na ito.",
+    "otherPhones": "Mana-sign out ang ibang phone na naka-sign in sa account na ito.",
+    "final": "Hindi na ito maibabalik.",
+    "paidNote": "Kung may Kalma Paid ka, hindi ito makakansela kapag na-delete ang account mo. I-cancel ito sa subscription settings ng App Store o Google Play.",
+    "confirmLabel": "I-type ang DELETE para kumpirmahin",
+    "button": "I-delete ang account ko",
+    "offline": "Kailangan ng internet para ma-delete ang account mo. Kumonekta at subukan ulit. Walang nabura.",
+    "failed": "Hindi ma-delete ang account mo ngayon. Walang nabura. Pakisubukan ulit pagkalipas ng ilang minuto.",
+    "wipeFailed": "Na-delete na ang account mo, pero hindi pa nalinis ang phone na ito. Isara ang Kalma at buksan ulit.",
+    "done": "Na-delete na ang account mo. Guest ka na ngayon sa Kalma."
   },
   "signIn": {
     "title": "Gumawa ng account o mag-sign in",

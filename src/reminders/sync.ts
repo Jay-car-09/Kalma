@@ -69,6 +69,20 @@ async function syncReminders(settings: SyncSettings): Promise<void> {
   await replaceScheduledNotifications(scheduled);
 }
 
+/** Sign out / delete account: cancels everything Kalma scheduled, incl. a dev test reminder. Never throws. */
+export async function cancelAllReminders(): Promise<void> {
+  const api = notifications();
+  try {
+    if (api) {
+      const pending = await api.getAllScheduledNotificationsAsync();
+      await Promise.all(pending.map((n) => api.cancelScheduledNotificationAsync(n.identifier)));
+    }
+  } catch (error) {
+    console.warn('[reminders] could not cancel reminders', (error as Error)?.name);
+  }
+  requestReminderSync(); // a rebuild already on its way runs once more, on the now-empty data
+}
+
 // Syncs run one at a time; requests that arrive mid-sync collapse into one more run.
 let latest: SyncSettings | null = null;
 let running = false;

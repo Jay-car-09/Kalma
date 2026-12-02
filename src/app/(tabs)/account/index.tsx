@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 
+import { signOut } from '@/cloud/account';
 import { useSession } from '@/cloud/session';
 import { requestSync } from '@/cloud/sync';
 import { useSyncStatus } from '@/cloud/useCloudSync';
@@ -27,6 +28,7 @@ export default function AccountScreen() {
   const { loading, user } = useSession();
   const isPaid = useIsPaid();
   const [busy, setBusy] = useState<ExportKind | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
   const sync = useSyncStatus();
   const when = (iso: string | null) => (iso ? formatDateTime(iso, i18n.language) : t('account.notYet'));
 
@@ -44,6 +46,33 @@ export default function AccountScreen() {
     } finally {
       setBusy(null);
     }
+  }
+
+  async function onSignOut() {
+    setSigningOut(true);
+    try {
+      if (await signOut(confirmLoss)) router.navigate('/');
+    } catch (error) {
+      console.warn('[account] sign out failed', (error as Error)?.name);
+      Alert.alert(t('common.errorTitle'), t('account.signOutFailed'));
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+  // Shown only when changes are still waiting after the last sync. Cancel is the safe default.
+  function confirmLoss(): Promise<boolean> {
+    return new Promise((resolve) =>
+      Alert.alert(
+        t('account.signOutTitle'),
+        t('account.unsavedMessage'),
+        [
+          { text: t('common.cancel'), style: 'cancel', isPreferred: true, onPress: () => resolve(false) },
+          { text: t('account.signOutAnyway'), style: 'destructive', onPress: () => resolve(true) },
+        ],
+        { cancelable: true, onDismiss: () => resolve(false) },
+      ),
+    );
   }
 
   return (
@@ -90,6 +119,23 @@ export default function AccountScreen() {
         </AppText>
       </View>
 
+      {user && (
+        <SettingsSection title={t('account.manage')}>
+          <ActionRow
+            label={t('account.signOut')}
+            icon="log-out-outline"
+            disabled={signingOut}
+            onPress={onSignOut}
+          />
+          <ActionRow
+            label={t('account.deleteAccount')}
+            icon="trash-outline"
+            disabled={signingOut}
+            onPress={() => router.push('/account/delete')}
+          />
+        </SettingsSection>
+      )}
+
       {__DEV__ && user && (
         <SettingsSection title={t('settings.developer')}>
           <ActionRow label={t('sync.dev.syncNow')} icon="sync-outline" onPress={() => requestSync()} />
@@ -99,9 +145,6 @@ export default function AccountScreen() {
             label={t('sync.dev.lastError')}
             value={sync.lastError ? `${t(`sync.problem.${sync.lastError.kind}`)} (${sync.lastError.code})` : t('sync.dev.none')}
           />
-          {/* Placeholders for Phase 2E. */}
-          <ActionRow label={t('account.signOut')} icon="log-out-outline" disabled onPress={() => {}} />
-          <ActionRow label={t('account.deleteAccount')} icon="trash-outline" disabled onPress={() => {}} />
           <ActionRow
             label={t('selfTest.title')}
             icon="shield-checkmark-outline"

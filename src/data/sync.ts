@@ -74,7 +74,7 @@ export async function applyPulled(table: SyncTable, rows: SyncRow[]): Promise<nu
 
 /**
  * The server time of the newest row received, or null before the first pull.
- * shortcut: one cursor per phone, not per account; signing out (2E) must reset it to null.
+ * One cursor per phone, not per account: clearAllData() resets it on sign-out.
  */
 export async function getLastPulledAt(): Promise<string | null> {
   return (await db.getFirstAsync<{ last_pulled_at: string | null }>('SELECT last_pulled_at FROM sync_state'))
@@ -120,6 +120,28 @@ export async function removeGuestData(): Promise<void> {
     for (const { name } of [...SYNC_TABLES].reverse()) {
       await tx.runAsync(`DELETE FROM ${name} WHERE user_id IS NULL`);
     }
+  });
+  notifyChange('sync');
+}
+
+/** Does this phone hold any account's rows? A guest phone never should (accounts-security §6). */
+export async function hasAccountData(): Promise<boolean> {
+  for (const { name } of SYNC_TABLES) {
+    if (await db.getFirstAsync(`SELECT 1 FROM ${name} WHERE user_id IS NOT NULL LIMIT 1`)) return true;
+  }
+  return false;
+}
+
+/**
+ * Sign out / delete account (accounts-security §6): empties every synced table and the reminder
+ * bookkeeping and resets the pull cursor, in one transaction. Device preferences live in
+ * AsyncStorage (src/lib/storage.ts) and are not touched.
+ */
+export async function clearAllData(): Promise<void> {
+  await db.withExclusiveTransactionAsync(async (tx) => {
+    for (const { name } of [...SYNC_TABLES].reverse()) await tx.runAsync(`DELETE FROM ${name}`);
+    await tx.runAsync('DELETE FROM scheduled_notifications');
+    await tx.runAsync('UPDATE sync_state SET last_pulled_at = NULL WHERE id = 1');
   });
   notifyChange('sync');
 }
