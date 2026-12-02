@@ -25,6 +25,7 @@ const CHANGE_DEBOUNCE_MS = 2_000;
 /**
  * Wires every sync trigger (accounts-security §4): sign-in (incl. a session restored at app start),
  * return to foreground, and ~2 s after any local change. Guests never touch the network.
+ * Also notices an account deleted or signed out on another phone (§6) and wipes this one.
  * Mount once, after the database is ready.
  */
 export function useCloudSync(ready: boolean) {
@@ -48,8 +49,15 @@ export function useCloudSync(ready: boolean) {
       return;
     }
     startCloudSync(userId, askHowToCombine, supabaseServer);
+    // A deleted account's login keeps working for up to an hour, and its syncs still succeed (the
+    // cloud just has no rows), so ask the server directly on start and on every return to the app.
+    void confirmAccountExists();
     const offData = onChange((source) => source === 'local' && requestSync(CHANGE_DEBOUNCE_MS));
-    const foreground = AppState.addEventListener('change', (state) => state === 'active' && requestSync());
+    const foreground = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      requestSync();
+      void confirmAccountExists();
+    });
     // A refused sync may mean the account is gone: ask the server once per failed run.
     let checked: SyncStatus['lastError'] = null;
     const offStatus = onSyncStatus(() => {
